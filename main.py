@@ -128,7 +128,7 @@ def search_train():
 def calculate_fare(train, age):
     base_fare = train["distance"] * RATE_PER_KM
 
-    if age < 12:
+    if age < 18:
         category = "Child"
         fare = base_fare * 0.50
 
