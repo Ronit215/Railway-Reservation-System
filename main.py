@@ -6,7 +6,6 @@ Menu-driven program; all data lives in memory for one session.
 SEAT_CAPACITY = 5      
 RATE_PER_KM = 1.5          
 
-# train_no: [name, source, destination, distance_km, seats_available]
 trains = {
     12301: ["Howrah Rajdhani", "Howrah", "Delhi", 1450, SEAT_CAPACITY],
     12841: ["Coromandel Express", "Howrah", "Chennai", 1660, SEAT_CAPACITY],
@@ -15,7 +14,6 @@ trains = {
     12302: ["Delhi Rajdhani", "Delhi", "Howrah", 1450, SEAT_CAPACITY],
 }
 
-# category: fare multiplier
 CATEGORIES = {
     "adult": 1.00,
     "child": 0.50,      
