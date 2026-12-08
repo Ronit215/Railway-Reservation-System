@@ -1,113 +1,116 @@
-﻿# Railway-Reservation-System
-# 🚆 Railway Ticket Fare and Reservation Calculator
+# Railway Ticket Fare and Reservation Calculator
 
-A console-based Railway Reservation System developed using Python. This project allows users to search trains, check seat availability, calculate ticket fares, book tickets, cancel reservations, and view booking details.
+A menu-driven Python program that manages train bookings: it lists trains, checks seat availability, calculates fares by distance and passenger category, generates booking numbers, and handles cancellations.
 
-## 📌 Project Information
+Built for **CS393 – Python Programming** (Project 8).
 
-- **Project Name:** Railway Ticket Fare and Reservation Calculator
-- **Language:** Python
-- **Interface:** Console-Based
-- **Storage:** Temporary (Lists and Dictionaries)
-- **IDE:** Visual Studio Code
-- **Project Type:** Academic Python Project
+---
 
-## ✨ Features
+## Features
 
-1. Display all available trains.
-2. Search trains by source and destination.
-3. Check available seats.
-4. Calculate ticket fares based on distance and passenger age category.
-5. Book railway tickets.
-6. Generate unique booking IDs.
-7. Cancel confirmed tickets.
-8. Restore available seats after cancellation.
-9. View passenger and booking details.
+- Maintain a list of trains (number, name, source, destination, distance)
+- Search trains by source and destination
+- Accept passenger name, age and journey date
+- Fixed seat capacity per train, checked before every booking
+- Fare calculated from distance and passenger category
+- Auto-generated booking numbers (e.g. `PNR1001`)
+- Cancel a confirmed booking and release the seat
+- Live seat count updated after every booking or cancellation
+- View a single booking or all bookings in the session
+- Input validation (invalid train, bad age, empty name, unknown booking number)
 
-## 🛠️ Technologies Used
+## Fare Rules
 
-- Python 3
-- Lists
-- Dictionaries
-- Functions
-- Loops and Conditional Statements
-- Exception Handling
-
-## 📂 Project Structure
-
-```text
-Railway-Reservation-System/
-│
-├── main.py
-├── README.md
-└── .gitignore
+```
+Fare = distance (km) x rate per km (Rs 1.5) x category multiplier
 ```
 
-## ⚙️ Installation and Execution
+| Category | Age       | Multiplier |
+|----------|-----------|------------|
+| Infant   | Under 5   | Free       |
+| Child    | 5 - 11    | 0.50       |
+| Adult    | 12 - 59   | 1.00       |
+| Senior   | 60 and up | 0.60       |
 
-### Step 1: Clone the repository
+Example: a senior travelling Howrah to Delhi (1450 km) pays 1450 x 1.5 x 0.60 = **Rs 1305**.
+
+## Requirements
+
+- Python 3.8 or higher
+- No external libraries needed
+
+## How to Run
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/<your-username>/railway-reservation-system.git
+cd railway-reservation-system
+python railway_reservation.py
 ```
 
-### Step 2: Open the project folder
+On some systems use `python3` instead of `python`.
 
-```bash
-cd Railway-Reservation-System
+## Menu
+
+```
+===== RAILWAY RESERVATION SYSTEM =====
+1. Display all trains
+2. Search trains (source -> destination)
+3. Book ticket
+4. Cancel ticket
+5. View booking details
+6. View all bookings
+7. Exit
 ```
 
-### Step 3: Run the Python program
+## Sample Run
 
-```bash
-python main.py
+```
+----- BOOKING DETAILS -----
+Booking No : PNR1001
+Passenger  : Riya (Age 65, Senior)
+Train      : 12301 Howrah Rajdhani
+Route      : Howrah -> Delhi
+Date       : 10-12-2026
+Fare       : Rs 1305.0
+Seats left : 4
 ```
 
-## 🚉 Main Menu
+## Project Structure
 
-```text
-1. Display All Trains
-2. Search Train
-3. Check Seat Availability
-4. Calculate Ticket Fare
-5. Book Ticket
-6. Cancel Ticket
-7. View Booking Details
-8. Exit
+```
+railway-reservation-system/
+|-- railway_reservation.py   # main program
+|-- README.md                # project documentation
+|-- .gitignore               # files Git should ignore
 ```
 
-## 🧪 Sample Demonstration
+## How It Works
 
-- Train Number: 1001
-- Train Name: Bengal Express
-- Source: Kolkata
-- Destination: Delhi
-- Distance: 1450 KM
-- Adult Fare: ₹1160
+1. **Data:** trains and bookings are stored in Python dictionaries; seats are tracked per train.
+2. **Booking:** the program checks the train exists, checks seats are available, calculates the fare, asks for confirmation, generates a booking number, saves the booking and reduces the seat count.
+3. **Cancellation:** the booking is removed and the seat is added back.
+4. **Session-based:** data lives in memory only and resets when the program exits, as required by the project statement.
 
-## ⚠️ Project Limitations
+## Test Cases Covered
 
-- Uses sample railway data.
-- Booking information is stored temporarily.
-- Data is lost when the program closes.
-- Does not connect to the official Indian Railways reservation system.
-- Does not support real payments.
+| Test | Expected result |
+|------|-----------------|
+| Search a route with no trains | "No trains found" message |
+| Book more than the seat capacity | Booking refused when seats reach 0 |
+| Cancel a booking | Seat count increases by 1 |
+| Child, adult and senior on same train | Three different fares |
+| Letters entered as age | Program asks again, does not crash |
+| Unknown booking number | "Booking not found" message |
 
-## 🚀 Future Improvements
+## Future Improvements
 
-- Add a graphical user interface (GUI).
-- Add SQLite database integration.
-- Add multiple passengers per booking.
-- Add journey date selection.
-- Generate printable ticket receipts.
-- Add user login and registration.
+- Save bookings to a file (CSV/JSON) so they persist between runs
+- Add coach classes (Sleeper, AC) with separate multipliers
+- Prevent duplicate bookings for the same passenger and date
+- Add a revenue summary report
 
-## 👨‍💻 Developer
+## Author
 
-**Project:** Railway Ticket Fare and Reservation Calculator
-
-**Purpose:** Python Programming Academic Project
-
-## 📄 License
-
-This project is created for educational and learning purposes.
+**Your Name**
+Roll No: XXXXXXX | Department, Semester
+Course: CS393 – Python Programming

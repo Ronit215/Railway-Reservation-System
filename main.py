@@ -1,411 +1,217 @@
+"""
+Project 8: Railway Ticket Fare and Reservation Calculator
+CS393 - Python Programming
+Menu-driven program; all data lives in memory for one session.
+"""
 
-# ==========================================================
-# PROJECT: RAILWAY TICKET FARE AND RESERVATION CALCULATOR
-# LANGUAGE: PYTHON
-# INTERFACE: CONSOLE
-# STORAGE: TEMPORARY (LISTS AND DICTIONARIES)
-# ==========================================================
+# ---------------------------------------------------------------
+# STEP 1: DATA  (trains, rates, categories)
+# ---------------------------------------------------------------
+SEAT_CAPACITY = 5          # fixed seat capacity per train (Req 74)
+RATE_PER_KM = 1.5          # base fare in Rs per km
 
-# ---------------- TRAIN DATA ----------------
+# train_no: [name, source, destination, distance_km, seats_available]
+trains = {
+    12301: ["Howrah Rajdhani", "Howrah", "Delhi", 1450, SEAT_CAPACITY],
+    12841: ["Coromandel Express", "Howrah", "Chennai", 1660, SEAT_CAPACITY],
+    12859: ["Gitanjali Express", "Howrah", "Mumbai", 1960, SEAT_CAPACITY],
+    12019: ["Shatabdi Express", "Howrah", "Ranchi", 410, SEAT_CAPACITY],
+    12302: ["Delhi Rajdhani", "Delhi", "Howrah", 1450, SEAT_CAPACITY],
+}
 
-trains = [
-    {
-        "number": 1001,
-        "name": "Bengal Express",
-        "source": "Kolkata",
-        "destination": "Delhi",
-        "distance": 1450,
-        "seats": 5
-    },
-    {
-        "number": 1002,
-        "name": "Eastern Express",
-        "source": "Kolkata",
-        "destination": "Mumbai",
-        "distance": 1950,
-        "seats": 8
-    },
-    {
-        "number": 1003,
-        "name": "City Express",
-        "source": "Delhi",
-        "destination": "Kolkata",
-        "distance": 1450,
-        "seats": 6
-    },
-    {
-        "number": 1004,
-        "name": "Durgapur Express",
-        "source": "Kolkata",
-        "destination": "Durgapur",
-        "distance": 180,
-        "seats": 10
-    }
-]
+# category: fare multiplier
+CATEGORIES = {
+    "adult": 1.00,
+    "child": 0.50,      # age 5-11 pays half
+    "senior": 0.60,     # age 60+ gets 40% concession
+}
 
-# ---------------- BOOKING DATA ----------------
-
-bookings = []
-
-booking_counter = 1001
-
-# Sample educational fare rate (not official railway fares)
-RATE_PER_KM = 0.80
+bookings = {}              # booking_no: dict of booking details
+booking_counter = 1000     # used to generate booking numbers
 
 
-# ---------------- INPUT VALIDATION ----------------
+# ---------------------------------------------------------------
+# STEP 2: HELPER FUNCTIONS
+# ---------------------------------------------------------------
+def get_category(age):
+    """Decide passenger category from age."""
+    if age < 5:
+        return "infant"
+    if age < 12:
+        return "child"
+    if age >= 60:
+        return "senior"
+    return "adult"
 
-def get_integer(message):
+
+def calculate_fare(distance, category):
+    """Fare = distance * rate * category multiplier. Infants travel free."""
+    if category == "infant":
+        return 0.0
+    return round(distance * RATE_PER_KM * CATEGORIES[category], 2)
+
+
+def generate_booking_number():
+    """Simple booking number like PNR1001."""
+    global booking_counter
+    booking_counter += 1
+    return f"PNR{booking_counter}"
+
+
+def read_int(prompt, low=None, high=None):
+    """Keep asking until the user enters a valid integer."""
     while True:
         try:
-            value = int(input(message))
-
-            if value < 0:
-                print("Please enter a positive number.")
-                continue
-
-            return value
-
+            value = int(input(prompt))
         except ValueError:
-            print("Invalid input! Please enter a number.")
+            print("  Please enter a number.")
+            continue
+        if (low is not None and value < low) or (high is not None and value > high):
+            print(f"  Enter a value between {low} and {high}.")
+            continue
+        return value
 
 
-def find_train(train_number):
-    for train in trains:
-        if train["number"] == train_number:
-            return train
-
-    return None
-
-
-# ---------------- DISPLAY TRAINS ----------------
-
-def display_trains():
-    print("\n============== AVAILABLE TRAINS ==============")
-
-    for train in trains:
-        print("----------------------------------------------")
-        print("Train Number :", train["number"])
-        print("Train Name   :", train["name"])
-        print("Source       :", train["source"])
-        print("Destination  :", train["destination"])
-        print("Distance     :", train["distance"], "KM")
-        print("Available Seats:", train["seats"])
-
-    print("----------------------------------------------")
-
-
-# ---------------- SEARCH TRAIN ----------------
-
-def search_train():
-    print("\n============== SEARCH TRAIN ==============")
-
-    source = input("Enter source station: ").strip()
-    destination = input("Enter destination station: ").strip()
-
+# ---------------------------------------------------------------
+# STEP 3: FEATURES (one function per requirement)
+# ---------------------------------------------------------------
+def display_trains(source=None, destination=None):
+    """Req 71, 72: list all trains or filter by source and destination."""
+    print(f"\n{'No.':<7}{'Name':<22}{'From':<10}{'To':<10}{'Km':<7}{'Seats'}")
+    print("-" * 62)
     found = False
-
-    for train in trains:
-        if (train["source"].lower() == source.lower()
-                and train["destination"].lower() == destination.lower()):
-
-            print("\nTrain Found!")
-            print("Train Number :", train["number"])
-            print("Train Name   :", train["name"])
-            print("Source       :", train["source"])
-            print("Destination  :", train["destination"])
-            print("Distance     :", train["distance"], "KM")
-            print("Available Seats:", train["seats"])
-
-            found = True
-
+    for no, (name, src, dst, km, seats) in trains.items():
+        if source and src.lower() != source.lower():
+            continue
+        if destination and dst.lower() != destination.lower():
+            continue
+        print(f"{no:<7}{name:<22}{src:<10}{dst:<10}{km:<7}{seats}")
+        found = True
     if not found:
-        print("Sorry! No train found for this route.")
+        print("No trains found for this route.")
+    return found
 
 
-# ---------------- FARE CALCULATION ----------------
+def search_trains():
+    source = input("Source: ").strip()
+    destination = input("Destination: ").strip()
+    display_trains(source, destination)
 
-def calculate_fare(train, age):
-    base_fare = train["distance"] * RATE_PER_KM
-
-    if age < 18:
-        category = "Child"
-        fare = base_fare * 0.50
-
-    elif age >= 60:
-        category = "Senior Citizen"
-        fare = base_fare * 0.80
-
-    else:
-        category = "Adult"
-        fare = base_fare
-
-    return round(fare, 2), category
-
-
-def fare_calculator():
-    print("\n============== FARE CALCULATOR ==============")
-
-    display_trains()
-
-    train_number = get_integer("Enter train number: ")
-    train = find_train(train_number)
-
-    if train is None:
-        print("Invalid train number!")
-        return
-
-    age = get_integer("Enter passenger age: ")
-
-    if age == 0:
-        print("Age must be greater than zero.")
-        return
-
-    fare, category = calculate_fare(train, age)
-
-    print("\n============== FARE DETAILS ==============")
-    print("Train Name :", train["name"])
-    print("Distance   :", train["distance"], "KM")
-    print("Passenger Category:", category)
-    print("Ticket Fare: Rs.", fare)
-    print("===========================================")
-
-
-# ---------------- SEAT AVAILABILITY ----------------
-
-def check_seat_availability():
-    print("\n============== SEAT AVAILABILITY ==============")
-
-    display_trains()
-
-    train_number = get_integer("Enter train number: ")
-    train = find_train(train_number)
-
-    if train is None:
-        print("Train not found!")
-        return
-
-    print("\nTrain Name:", train["name"])
-    print("Available Seats:", train["seats"])
-
-    if train["seats"] > 0:
-        print("Status: Seats Available")
-    else:
-        print("Status: No Seats Available")
-
-
-# ---------------- BOOK TICKET ----------------
 
 def book_ticket():
-    global booking_counter
-
-    print("\n============== TICKET BOOKING ==============")
-
+    """Req 73, 75, 76, 77, 79."""
     display_trains()
-
-    train_number = get_integer("Enter train number: ")
-    train = find_train(train_number)
-
-    if train is None:
-        print("Invalid train number!")
+    train_no = read_int("\nEnter train number: ")
+    if train_no not in trains:
+        print("Invalid train number.")
         return
 
-    if train["seats"] <= 0:
-        print("Sorry! No seats available.")
+    name, src, dst, km, seats = trains[train_no]
+    if seats == 0:
+        print("Sorry, no seats available on this train.")
         return
 
-    print("\nEnter Passenger Details")
+    p_name = input("Passenger name: ").strip()
+    if not p_name:
+        print("Name cannot be empty.")
+        return
+    age = read_int("Age: ", 0, 120)
+    date = input("Journey date (DD-MM-YYYY): ").strip()
 
-    name = input("Passenger Name: ").strip()
+    category = get_category(age)
+    fare = calculate_fare(km, category)
 
-    if not name:
-        print("Passenger name cannot be empty.")
+    print(f"\nCategory: {category.title()} | Fare: Rs {fare}")
+    if input("Confirm booking? (y/n): ").lower() != "y":
+        print("Booking not confirmed.")
         return
 
-    age = get_integer("Passenger Age: ")
-
-    if age == 0 or age > 120:
-        print("Please enter a valid age between 1 and 120.")
-        return
-
-    fare, category = calculate_fare(train, age)
-
-    print("\n============== BOOKING SUMMARY ==============")
-    print("Passenger Name:", name)
-    print("Passenger Age:", age)
-    print("Passenger Category:", category)
-    print("Train Name:", train["name"])
-    print("From:", train["source"])
-    print("To:", train["destination"])
-    print("Distance:", train["distance"], "KM")
-    print("Ticket Fare: Rs.", fare)
-
-    confirm = input("\nConfirm Booking? (yes/no): ").strip().lower()
-
-    if confirm != "yes":
-        print("Booking Cancelled by User.")
-        return
-
-    # Generate booking ID
-    booking_id = "RLY" + str(booking_counter)
-
-    # Store booking information
-    booking = {
-        "booking_id": booking_id,
-        "passenger_name": name,
-        "age": age,
-        "category": category,
-        "train_number": train["number"],
-        "train_name": train["name"],
-        "source": train["source"],
-        "destination": train["destination"],
-        "distance": train["distance"],
-        "fare": fare,
-        "status": "Confirmed"
+    booking_no = generate_booking_number()
+    bookings[booking_no] = {
+        "name": p_name, "age": age, "category": category,
+        "train_no": train_no, "train_name": name,
+        "source": src, "destination": dst,
+        "date": date, "fare": fare,
     }
+    trains[train_no][4] -= 1   # update seat count (Req 79)
+    print(f"\nBooking CONFIRMED. Booking number: {booking_no}")
+    print(f"Remaining seats on {name}: {trains[train_no][4]}")
 
-    bookings.append(booking)
-
-    # Reduce available seats
-    train["seats"] -= 1
-
-    booking_counter += 1
-
-    print("\n==============================================")
-    print("          TICKET BOOKED SUCCESSFULLY!")
-    print("==============================================")
-    print("Booking ID:", booking_id)
-    print("Passenger:", name)
-    print("Train:", train["name"])
-    print("From:", train["source"])
-    print("To:", train["destination"])
-    print("Fare: Rs.", fare)
-    print("Booking Status: CONFIRMED")
-    print("==============================================")
-
-
-# ---------------- CANCEL TICKET ----------------
 
 def cancel_ticket():
-    print("\n============== TICKET CANCELLATION ==============")
-
-    booking_id = input("Enter Booking ID: ").strip().upper()
-
-    for booking in bookings:
-
-        if booking["booking_id"] == booking_id:
-
-            if booking["status"] == "Cancelled":
-                print("This ticket is already cancelled.")
-                return
-
-            booking["status"] = "Cancelled"
-
-            # Restore available seat
-            train = find_train(booking["train_number"])
-
-            if train is not None:
-                train["seats"] += 1
-
-            print("\nTicket Cancelled Successfully!")
-            print("Booking ID:", booking_id)
-            print("Passenger:", booking["passenger_name"])
-            print("Status: CANCELLED")
-
-            return
-
-    print("Booking ID not found!")
+    """Req 78, 79."""
+    booking_no = input("Enter booking number: ").strip().upper()
+    if booking_no not in bookings:
+        print("Booking not found.")
+        return
+    b = bookings.pop(booking_no)
+    trains[b["train_no"]][4] += 1   # give the seat back
+    print(f"Booking {booking_no} cancelled. Refund: Rs {b['fare']}")
+    print(f"Seats now available on {b['train_name']}: {trains[b['train_no']][4]}")
 
 
-# ---------------- VIEW BOOKING DETAILS ----------------
-
-def view_booking_details():
-    print("\n============== BOOKING DETAILS ==============")
-
-    booking_id = input(
-        "Enter Booking ID (or press Enter for all bookings): "
-    ).strip().upper()
-
-    found = False
-
-    for booking in bookings:
-
-        if booking_id == "" or booking["booking_id"] == booking_id:
-
-            print("\n----------------------------------------------")
-            print("Booking ID:", booking["booking_id"])
-            print("Passenger Name:", booking["passenger_name"])
-            print("Age:", booking["age"])
-            print("Category:", booking["category"])
-            print("Train Number:", booking["train_number"])
-            print("Train Name:", booking["train_name"])
-            print("Source:", booking["source"])
-            print("Destination:", booking["destination"])
-            print("Distance:", booking["distance"], "KM")
-            print("Fare: Rs.", booking["fare"])
-            print("Status:", booking["status"])
-
-            found = True
-
-    if not found:
-        print("No booking details found.")
+def show_booking():
+    """Req 80: show one booking's details and remaining seats."""
+    booking_no = input("Enter booking number: ").strip().upper()
+    if booking_no not in bookings:
+        print("Booking not found.")
+        return
+    b = bookings[booking_no]
+    print("\n----- BOOKING DETAILS -----")
+    print(f"Booking No : {booking_no}")
+    print(f"Passenger  : {b['name']} (Age {b['age']}, {b['category'].title()})")
+    print(f"Train      : {b['train_no']} {b['train_name']}")
+    print(f"Route      : {b['source']} -> {b['destination']}")
+    print(f"Date       : {b['date']}")
+    print(f"Fare       : Rs {b['fare']}")
+    print(f"Seats left : {trains[b['train_no']][4]}")
 
 
-# ---------------- MAIN MENU ----------------
+def show_all_bookings():
+    if not bookings:
+        print("No bookings yet.")
+        return
+    print(f"\n{'Booking':<10}{'Passenger':<16}{'Train':<8}{'Date':<12}{'Fare'}")
+    print("-" * 52)
+    for no, b in bookings.items():
+        print(f"{no:<10}{b['name']:<16}{b['train_no']:<8}{b['date']:<12}{b['fare']}")
 
+
+# ---------------------------------------------------------------
+# STEP 4: MENU LOOP
+# ---------------------------------------------------------------
 def main():
-
+    menu = """
+===== RAILWAY RESERVATION SYSTEM =====
+1. Display all trains
+2. Search trains (source -> destination)
+3. Book ticket
+4. Cancel ticket
+5. View booking details
+6. View all bookings
+7. Exit
+"""
     while True:
-
-        print("\n")
-        print("=" * 55)
-        print("       INDIAN RAILWAY RESERVATION SYSTEM")
-        print("=" * 55)
-
-        print("1. Display All Trains")
-        print("2. Search Train")
-        print("3. Check Seat Availability")
-        print("4. Calculate Ticket Fare")
-        print("5. Book Ticket")
-        print("6. Cancel Ticket")
-        print("7. View Booking Details")
-        print("8. Exit")
-
-        print("=" * 55)
-
-        choice = input("Enter Your Choice (1-8): ").strip()
-
+        print(menu)
+        choice = input("Choose an option: ").strip()
         if choice == "1":
             display_trains()
-
         elif choice == "2":
-            search_train()
-
+            search_trains()
         elif choice == "3":
-            check_seat_availability()
-
-        elif choice == "4":
-            fare_calculator()
-
-        elif choice == "5":
             book_ticket()
-
-        elif choice == "6":
+        elif choice == "4":
             cancel_ticket()
-
+        elif choice == "5":
+            show_booking()
+        elif choice == "6":
+            show_all_bookings()
         elif choice == "7":
-            view_booking_details()
-
-        elif choice == "8":
-            print("\nThank you for using Railway Reservation System!")
-            print("Program Closed Successfully.")
+            print("Thank you. Goodbye!")
             break
-
         else:
-            print("Invalid Choice! Please select between 1 and 8.")
+            print("Invalid choice, try again.")
 
-
-# ---------------- START PROGRAM ----------------
 
 if __name__ == "__main__":
     main()
