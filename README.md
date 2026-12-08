@@ -111,9 +111,9 @@ railway-reservation-system/
 
 ## Author's
 
-Name : Dibyendu Paul 
+> Name : Dibyendu Paul 
        Ronit Bouri
-       Sushant
-Department : CSE
-Semester : 3rd
-Course: CS393 – Python Programming
+       Sushant |
+> Department : CSE |
+> Semester : 3rd |
+> Course: CS393 – Python Programming
