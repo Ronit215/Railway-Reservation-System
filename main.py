@@ -3,12 +3,8 @@ Project 8: Railway Ticket Fare and Reservation Calculator
 CS393 - Python Programming
 Menu-driven program; all data lives in memory for one session.
 """
-
-# ---------------------------------------------------------------
-# STEP 1: DATA  (trains, rates, categories)
-# ---------------------------------------------------------------
-SEAT_CAPACITY = 5          # fixed seat capacity per train (Req 74)
-RATE_PER_KM = 1.5          # base fare in Rs per km
+SEAT_CAPACITY = 5      
+RATE_PER_KM = 1.5          
 
 # train_no: [name, source, destination, distance_km, seats_available]
 trains = {
@@ -22,19 +18,14 @@ trains = {
 # category: fare multiplier
 CATEGORIES = {
     "adult": 1.00,
-    "child": 0.50,      # age 5-11 pays half
-    "senior": 0.60,     # age 60+ gets 40% concession
+    "child": 0.50,      
+    "senior": 0.60,     
 }
 
-bookings = {}              # booking_no: dict of booking details
-booking_counter = 1000     # used to generate booking numbers
+bookings = {}              
+booking_counter = 1000     
 
-
-# ---------------------------------------------------------------
-# STEP 2: HELPER FUNCTIONS
-# ---------------------------------------------------------------
 def get_category(age):
-    """Decide passenger category from age."""
     if age < 5:
         return "infant"
     if age < 18:
@@ -45,21 +36,19 @@ def get_category(age):
 
 
 def calculate_fare(distance, category):
-    """Fare = distance * rate * category multiplier. Infants travel free."""
     if category == "infant":
         return 0.0
     return round(distance * RATE_PER_KM * CATEGORIES[category], 2)
 
 
 def generate_booking_number():
-    """Simple booking number like PNR1001."""
     global booking_counter
     booking_counter += 1
     return f"PNR{booking_counter}"
 
 
 def read_int(prompt, low=None, high=None):
-    """Keep asking until the user enters a valid integer."""
+   
     while True:
         try:
             value = int(input(prompt))
@@ -71,12 +60,8 @@ def read_int(prompt, low=None, high=None):
             continue
         return value
 
-
-# ---------------------------------------------------------------
-# STEP 3: FEATURES (one function per requirement)
-# ---------------------------------------------------------------
 def display_trains(source=None, destination=None):
-    """Req 71, 72: list all trains or filter by source and destination."""
+ 
     print(f"\n{'No.':<7}{'Name':<22}{'From':<10}{'To':<10}{'Km':<7}{'Seats'}")
     print("-" * 62)
     found = False
@@ -133,7 +118,7 @@ def book_ticket():
         "source": src, "destination": dst,
         "date": date, "fare": fare,
     }
-    trains[train_no][4] -= 1   # update seat count (Req 79)
+    trains[train_no][4] -= 1  
     print(f"\nBooking CONFIRMED. Booking number: {booking_no}")
     print(f"Remaining seats on {name}: {trains[train_no][4]}")
 
