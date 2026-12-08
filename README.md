@@ -44,7 +44,7 @@ Example: a senior travelling Howrah to Delhi (1450 km) pays 1450 x 1.5 x 0.60 = 
 ```bash
 git clone https://github.com/<your-username>/railway-reservation-system.git
 cd railway-reservation-system
-python railway_reservation.py
+python main.py
 ```
 
 On some systems use `python3` instead of `python`.
