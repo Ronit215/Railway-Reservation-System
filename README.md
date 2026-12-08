@@ -109,8 +109,11 @@ railway-reservation-system/
 - Prevent duplicate bookings for the same passenger and date
 - Add a revenue summary report
 
-## Author
+## Author's
 
-**Your Name**
-Roll No: XXXXXXX | Department, Semester
+Name : Dibyendu Paul 
+       Ronit Bouri
+       Sushant
+Department : CSE
+Semester : 3rd
 Course: CS393 – Python Programming
