@@ -28,8 +28,8 @@ Fare = distance (km) x rate per km (Rs 1.5) x category multiplier
 | Category | Age       | Multiplier |
 |----------|-----------|------------|
 | Infant   | Under 5   | Free       |
-| Child    | 5 - 11    | 0.50       |
-| Adult    | 12 - 59   | 1.00       |
+| Child    | 5 - 17   | 0.50       |
+| Adult    | 18 - 59   | 1.00       |
 | Senior   | 60 and up | 0.60       |
 
 Example: a senior travelling Howrah to Delhi (1450 km) pays 1450 x 1.5 x 0.60 = **Rs 1305**.
