@@ -84,7 +84,6 @@ def search_trains():
 
 
 def book_ticket():
-    """Req 73, 75, 76, 77, 79."""
     display_trains()
     train_no = read_int("\nEnter train number: ")
     if train_no not in trains:
@@ -124,19 +123,17 @@ def book_ticket():
 
 
 def cancel_ticket():
-    """Req 78, 79."""
     booking_no = input("Enter booking number: ").strip().upper()
     if booking_no not in bookings:
         print("Booking not found.")
         return
     b = bookings.pop(booking_no)
-    trains[b["train_no"]][4] += 1   # give the seat back
+    trains[b["train_no"]][4] += 1  
     print(f"Booking {booking_no} cancelled. Refund: Rs {b['fare']}")
     print(f"Seats now available on {b['train_name']}: {trains[b['train_no']][4]}")
 
 
 def show_booking():
-    """Req 80: show one booking's details and remaining seats."""
     booking_no = input("Enter booking number: ").strip().upper()
     if booking_no not in bookings:
         print("Booking not found.")
@@ -161,10 +158,6 @@ def show_all_bookings():
     for no, b in bookings.items():
         print(f"{no:<10}{b['name']:<16}{b['train_no']:<8}{b['date']:<12}{b['fare']}")
 
-
-# ---------------------------------------------------------------
-# STEP 4: MENU LOOP
-# ---------------------------------------------------------------
 def main():
     menu = """
 ===== RAILWAY RESERVATION SYSTEM =====
