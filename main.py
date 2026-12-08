@@ -37,7 +37,7 @@ def get_category(age):
     """Decide passenger category from age."""
     if age < 5:
         return "infant"
-    if age < 12:
+    if age < 18:
         return "child"
     if age >= 60:
         return "senior"
