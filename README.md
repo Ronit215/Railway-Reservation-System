@@ -397,8 +397,8 @@ railway-reservation-system/
 
 ## Author's
 
-> Name : Dibyendu Paul 
-       Ronit Bouri
+> Name : Dibyendu Paul ,
+       Ronit Bouri ,
        Sushant |
 > Department : CSE |
 > Semester : 3rd |
